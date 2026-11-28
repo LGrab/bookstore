@@ -24,7 +24,7 @@ public sealed class CreateBookCommandValidator : AbstractValidator<CreateBookCom
 
         RuleFor(x => x.Isbn)
             .NotEmpty()
-            .WithMessage("Isbn  is required.")
+            .WithMessage("Isbn is required.")
             .Length(10)
             .WithMessage("Isbn10 has to be 10 characters long.");
 
