@@ -1,4 +1,4 @@
-namespace BookStore.Application.Books.Queries;
+namespace BookStore.Application.Books.Queries.GetBookById;
 
 public sealed record BookDto(
     Guid BookId,
