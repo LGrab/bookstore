@@ -10,7 +10,14 @@ public class Book
     public Isbn Isbn { get; private set; }
     public int StockQuantity { get; private set; }
     public Money Price { get; private set; }
-
+    
+    private Book()
+    {
+        Title = null!;
+        Author = null!;
+        Isbn = null!;
+        Price = null!;
+    }
     public static Book Create(Title title, Author author, Isbn isbn, int stockQuantity, Money price)
     {
         if (title == null) throw new ArgumentNullException(nameof(title), "Title required");
