@@ -1,0 +1,46 @@
+using BookStore.Application.Books.Commands.CreateBook;
+using BookStore.Application.Books.Queries.GetBookById;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BookStore.WebApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class BooksController : ControllerBase
+{
+    private readonly ISender _sender;
+
+    public BooksController(ISender sender)
+    {
+        _sender = sender;
+    }
+
+    [HttpGet(("{id:guid}"))]
+    [ProducesResponseType(typeof(BookDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<BookDto>> GetById([FromRoute] Guid id, CancellationToken ct)
+    {
+        var bookDto = await _sender.Send(new GetBookByIdQuery(id), ct);
+
+        if (bookDto == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(bookDto);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<Guid>> Create([FromBody] CreateBookCommand command, CancellationToken ct)
+    {
+        var bookId = await _sender.Send(command, ct);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = bookId },
+            bookId);
+    }
+}

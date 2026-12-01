@@ -3,7 +3,7 @@ using MediatR;
 
 namespace BookStore.Application.Books.Queries.GetBookById;
 
-public sealed class GetBookByIdQueryHandler : IRequestHandler<GetBookByIdQuery, BookDto>
+public sealed class GetBookByIdQueryHandler : IRequestHandler<GetBookByIdQuery, BookDto?>
 {
     private readonly IBookRepository _bookRepository;
 
@@ -12,7 +12,7 @@ public sealed class GetBookByIdQueryHandler : IRequestHandler<GetBookByIdQuery, 
         _bookRepository = bookRepository;
     }
 
-    public async Task<BookDto> Handle(GetBookByIdQuery request, CancellationToken cancellationToken)
+    public async Task<BookDto?> Handle(GetBookByIdQuery request, CancellationToken cancellationToken)
     {
         var book = await _bookRepository.GetByIdAsync(request.Id, cancellationToken);
 
