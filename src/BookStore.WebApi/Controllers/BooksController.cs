@@ -1,5 +1,7 @@
 using BookStore.Application.Books.Commands.CreateBook;
 using BookStore.Application.Books.Queries.GetBookById;
+using BookStore.Application.Books.Queries.GetPagedBooksQuery;
+using BookStore.Application.Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,6 +32,18 @@ public class BooksController : ControllerBase
 
         return Ok(bookDto);
     }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(PagedList<BookDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PagedList<BookDto>>> SearchBooks([FromQuery] GetPagedBooksQuery query,
+        CancellationToken ct)
+    {
+        var pagedList = await _sender.Send(query, ct);
+
+        return Ok(pagedList);
+    }
+
 
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
