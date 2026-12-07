@@ -1,4 +1,5 @@
 using BookStore.Application.Books.Commands.CreateBook;
+using BookStore.Application.Books.Commands.UpdateBook;
 using BookStore.Application.Books.Queries.GetBookById;
 using BookStore.Application.Books.Queries.GetPagedBooksQuery;
 using BookStore.Application.Common;
@@ -56,5 +57,23 @@ public class BooksController : ControllerBase
             nameof(GetById),
             new { id = bookId },
             bookId);
+    }
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateBookCommand command,
+        CancellationToken ct)
+    {
+        if (id != command.BookId)
+        {
+            return BadRequest("Ids do not match");
+        }
+
+        var result = await _sender.Send(command, ct);
+        
+        return result
+            ? NoContent()
+            : NotFound();
     }
 }
