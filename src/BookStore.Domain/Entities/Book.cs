@@ -10,7 +10,7 @@ public class Book
     public Isbn Isbn { get; private set; }
     public int StockQuantity { get; private set; }
     public Money Price { get; private set; }
-    
+
     private Book()
     {
         Title = null!;
@@ -18,6 +18,7 @@ public class Book
         Isbn = null!;
         Price = null!;
     }
+
     public static Book Create(Title title, Author author, Isbn isbn, int stockQuantity, Money price)
     {
         if (title == null) throw new ArgumentNullException(nameof(title), "Title required");
@@ -38,5 +39,33 @@ public class Book
         Isbn = isbn;
         StockQuantity = stockQuantity;
         Price = price;
+    }
+
+    public void UpdateInformation(Title newTitle, Author newAuthor, Isbn newIsbn, Money price)
+    {
+        ArgumentNullException.ThrowIfNull(newTitle);
+        ArgumentNullException.ThrowIfNull(newAuthor);
+        ArgumentNullException.ThrowIfNull(newIsbn);
+        ArgumentNullException.ThrowIfNull(price);
+        
+        Title = newTitle;
+        Author = newAuthor;
+        Isbn = newIsbn;
+        Price = price;
+    }
+
+    public void ChangeTitle(Title newTitle)
+    {
+        Title = newTitle ?? throw new ArgumentNullException(nameof(newTitle), "Title required");
+    }
+
+    public void ChangeAuthor(Author newAuthor)
+    {
+        Author = newAuthor ?? throw new ArgumentNullException(nameof(newAuthor), "Author required");
+    }
+
+    public void ChangePrice(Money newPrice)
+    {
+        Price = newPrice ?? throw new ArgumentNullException(nameof(newPrice), "Price required");
     }
 }
