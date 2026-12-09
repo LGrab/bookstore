@@ -1,4 +1,5 @@
 using BookStore.Application.Books.Commands.CreateBook;
+using BookStore.Application.Books.Commands.PatchBook;
 using BookStore.Application.Books.Commands.UpdateBook;
 using BookStore.Application.Books.Queries.GetBookById;
 using BookStore.Application.Books.Queries.GetPagedBooksQuery;
@@ -19,7 +20,7 @@ public class BooksController : ControllerBase
         _sender = sender;
     }
 
-    [HttpGet(("{id:guid}"))]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(BookDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BookDto>> GetById([FromRoute] Guid id, CancellationToken ct)
@@ -61,6 +62,7 @@ public class BooksController : ControllerBase
 
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdateBookCommand command,
         CancellationToken ct)
@@ -71,7 +73,26 @@ public class BooksController : ControllerBase
         }
 
         var result = await _sender.Send(command, ct);
-        
+
+        return result
+            ? NoContent()
+            : NotFound();
+    }
+
+    [HttpPatch("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Patch([FromRoute] Guid id, [FromBody] PatchBookCommand command,
+        CancellationToken ct)
+    {
+        if (id != command.BookId)
+        {
+            return BadRequest("Ids do not match");
+        }
+
+        var result = await _sender.Send(command, ct);
+
         return result
             ? NoContent()
             : NotFound();
