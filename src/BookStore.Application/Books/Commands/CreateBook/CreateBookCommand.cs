@@ -7,7 +7,6 @@ public sealed record CreateBookCommand(
     string AuthorFirstName,
     string AuthorLastName,
     string Isbn,
-    int StockQuantity,
     decimal Price,
     string Currency
 ) : IRequest<Guid>;

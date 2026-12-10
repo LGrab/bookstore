@@ -27,7 +27,6 @@ public class CreateBookCommandHandlerTest
             AuthorFirstName: "Frank",
             AuthorLastName: "Herbert",
             Isbn: "0441172717",
-            StockQuantity: 10,
             Price: 499m,
             Currency: "CZK");
     }

@@ -25,7 +25,6 @@ public class GetBookByIdQueryHandlerTest
             title: new Title("Duna"),
             author: new Author("Frank", "Herbert"),
             isbn: new Isbn("0441172717"),
-            10,
             price: new Money(499m, "CZK")
         );
 

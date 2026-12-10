@@ -43,7 +43,6 @@ public class UpdateBookCommandHandlerTest
             new Title("Old title"),
             new Author("Old First Name", "Old Last Name"),
             new Isbn("0306406152"),
-            stockQuantity: 10,
             new Money(100m, "CZK")
         );
 
@@ -58,7 +57,6 @@ public class UpdateBookCommandHandlerTest
         Assert.Equal(new Author(command.AuthorFirstName, command.AuthorLastName), existingBook.Author);
         Assert.Equal(new Isbn(command.Isbn), existingBook.Isbn);
         Assert.Equal(new Money(command.Price, command.Currency), existingBook.Price);
-        Assert.Equal(10, existingBook.StockQuantity);
 
         await _unitOfWorkMock.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
         
