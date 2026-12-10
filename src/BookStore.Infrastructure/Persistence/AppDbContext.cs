@@ -12,6 +12,7 @@ public class AppDbContext : DbContext, IUnitOfWork
     }
 
     public DbSet<Book> Books => Set<Book>();
+    public DbSet<StockItem> StockItems => Set<StockItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
