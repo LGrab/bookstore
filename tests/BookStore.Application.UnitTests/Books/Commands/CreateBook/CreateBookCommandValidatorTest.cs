@@ -121,17 +121,6 @@ public class CreateBookCommandValidatorTest
     }
 
     [Fact]
-    public void Validate_WhenStockQuantityIsNegative_ShouldHaveValidationError()
-    {
-        var command = CreateValidCommand(stockQuantity: -1);
-
-        var result = _validator.TestValidate(command);
-
-        result.ShouldHaveValidationErrorFor(x => x.StockQuantity)
-            .WithErrorMessage("Stock quantity cannot be negative.");
-    }
-
-    [Fact]
     public void Validate_WhenPriceIsNegative_ShouldHaveValidationError()
     {
         var command = CreateValidCommand(price: -0.01m);
@@ -161,8 +150,7 @@ public class CreateBookCommandValidatorTest
         string authorFirstName = "Frank",
         string authorLastName = "Herbert",
         string isbn = "0441172717",
-        int stockQuantity = 10,
         decimal price = 499m,
         string currency = "CZK") =>
-        new(title, authorFirstName, authorLastName, isbn, stockQuantity, price, currency);
+        new(title, authorFirstName, authorLastName, isbn, price, currency);
 }

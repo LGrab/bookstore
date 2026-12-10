@@ -28,10 +28,9 @@ public sealed class CreateBookCommandHandler : IRequestHandler<CreateBookCommand
 
         var title = new Title(request.Title);
         var author = new Author(request.AuthorFirstName, request.AuthorLastName);
-        var stockQuantity = request.StockQuantity;
         var price = new Money(request.Price, request.Currency);
 
-        var book = Book.Create(title, author, isbn, stockQuantity, price);
+        var book = Book.Create(title, author, isbn, price);
 
         await _bookRepository.AddAsync(book, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
