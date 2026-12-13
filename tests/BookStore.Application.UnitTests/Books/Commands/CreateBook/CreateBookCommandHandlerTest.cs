@@ -9,15 +9,17 @@ namespace BookStore.Application.UnitTests.Books.Commands.CreateBook;
 public class CreateBookCommandHandlerTest
 {
     private readonly IBookRepository _bookRepositoryMock;
+    private readonly IStockItemRepository _stockItemRepositoryMock;
     private readonly IUnitOfWork _unitOfWorkMock;
     private readonly CreateBookCommandHandler _handler;
 
     public CreateBookCommandHandlerTest()
     {
         _bookRepositoryMock = Substitute.For<IBookRepository>();
+        _stockItemRepositoryMock = Substitute.For<IStockItemRepository>();
         _unitOfWorkMock = Substitute.For<IUnitOfWork>();
 
-        _handler = new CreateBookCommandHandler(_bookRepositoryMock, _unitOfWorkMock);
+        _handler = new CreateBookCommandHandler(_bookRepositoryMock, _stockItemRepositoryMock,  _unitOfWorkMock);
     }
     
     private static CreateBookCommand CreateValidCommand()
@@ -27,6 +29,7 @@ public class CreateBookCommandHandlerTest
             AuthorFirstName: "Frank",
             AuthorLastName: "Herbert",
             Isbn: "0441172717",
+            StockQuantity: 10,
             Price: 499m,
             Currency: "CZK");
     }
@@ -47,6 +50,10 @@ public class CreateBookCommandHandlerTest
         await _bookRepositoryMock.Received(1).AddAsync(
             Arg.Is<Book>(b => b.Id == resultId && b.Title.Value == request.Title),
             Arg.Any<CancellationToken>());
+        
+        await _stockItemRepositoryMock.Received(1).AddAsync(
+            Arg.Is<StockItem>(s => s.BookId == resultId && s.Quantity == request.StockQuantity),
+            Arg.Any<CancellationToken>());
 
         await _unitOfWorkMock.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -63,6 +70,7 @@ public class CreateBookCommandHandlerTest
         await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.Handle(request, CancellationToken.None));
 
         await _bookRepositoryMock.DidNotReceive().AddAsync(Arg.Any<Book>(), Arg.Any<CancellationToken>());
+        await _stockItemRepositoryMock.DidNotReceive().AddAsync(Arg.Any<StockItem>(), Arg.Any<CancellationToken>());
         await _unitOfWorkMock.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }
