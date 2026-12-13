@@ -28,6 +28,12 @@ public sealed class CreateBookCommandValidator : AbstractValidator<CreateBookCom
             .Length(10)
             .WithMessage("Isbn10 has to be 10 characters long.");
 
+        RuleFor(x => x.StockQuantity)
+            .NotEmpty()
+            .WithMessage("Stock quantity is required.")
+            .GreaterThanOrEqualTo(0)
+            .WithMessage("Stock quantity cannot be negative.");
+
         RuleFor(x => x.Price)
             .GreaterThanOrEqualTo(0)
             .WithMessage("Price cannot be negative.");

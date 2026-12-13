@@ -119,6 +119,17 @@ public class CreateBookCommandValidatorTest
         result.ShouldHaveValidationErrorFor(x => x.Isbn)
             .WithErrorMessage("Isbn10 has to be 10 characters long.");
     }
+    
+    [Fact]
+    public void Validate_WhenStockQuantityIsNegative_ShouldHaveValidationError()
+    {
+        var command = CreateValidCommand(stockQuantity: -1);
+
+        var result = _validator.TestValidate(command);
+
+        result.ShouldHaveValidationErrorFor(x => x.StockQuantity)
+            .WithErrorMessage("Stock quantity cannot be negative.");
+    }
 
     [Fact]
     public void Validate_WhenPriceIsNegative_ShouldHaveValidationError()
@@ -150,7 +161,8 @@ public class CreateBookCommandValidatorTest
         string authorFirstName = "Frank",
         string authorLastName = "Herbert",
         string isbn = "0441172717",
+        int stockQuantity = 1,
         decimal price = 499m,
         string currency = "CZK") =>
-        new(title, authorFirstName, authorLastName, isbn, price, currency);
+        new(title, authorFirstName, authorLastName, isbn, stockQuantity, price, currency);
 }
