@@ -42,7 +42,7 @@ public class StockItem
         Quantity += quantity;
     }
 
-    public void RemoveQuantity(int quantity)
+    public void DecreaseQuantity(int quantity)
     {
         if (quantity <= 0)
         {
