@@ -56,7 +56,7 @@ public class StockItemTest
     {
         var stockItem = StockItem.Create(_validBookId, 10);
 
-        stockItem.RemoveQuantity(4);
+        stockItem.DecreaseQuantity(4);
 
         Assert.Equal(6, stockItem.Quantity);
     }
@@ -68,7 +68,7 @@ public class StockItemTest
     {
         var stockItem = StockItem.Create(_validBookId, 10);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => stockItem.RemoveQuantity(invalidQuantity));
+        Assert.Throws<ArgumentOutOfRangeException>(() => stockItem.DecreaseQuantity(invalidQuantity));
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class StockItemTest
     {
         var stockItem = StockItem.Create(_validBookId, 5);
 
-        var exception = Assert.Throws<InvalidOperationException>(() => stockItem.RemoveQuantity(6));
+        var exception = Assert.Throws<InvalidOperationException>(() => stockItem.DecreaseQuantity(6));
         Assert.Equal("Not enough books in stock.", exception.Message);
     }
 
