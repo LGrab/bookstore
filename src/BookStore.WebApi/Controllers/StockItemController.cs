@@ -1,6 +1,7 @@
 using BookStore.Application.StockItems;
 using BookStore.Application.StockItems.Commands.AddStockQuantity;
 using BookStore.Application.StockItems.Commands.DecreaseStockQuantity;
+using BookStore.Application.StockItems.Queries.GetStockItemByBookId;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +16,21 @@ public class StockItemController : ControllerBase
     public StockItemController(ISender sender)
     {
         _sender = sender;
+    }
+
+    [HttpGet("{bookId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<StockItemDto>> GetByBookId([FromRoute]Guid bookId, CancellationToken ct)
+    {
+        var stockItemDto = await _sender.Send(new GetStockItemByBookIdQuery(bookId),ct);
+
+        if (stockItemDto == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(stockItemDto);
     }
 
 
