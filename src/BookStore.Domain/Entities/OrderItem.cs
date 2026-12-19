@@ -33,4 +33,24 @@ public class OrderItem
             UnitPrice = unitPrice
         };
     }
+
+    public void IncreaseQuantity(int additionalQuantity)
+    {
+        if (additionalQuantity <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(additionalQuantity), "Quantity must be greater than zero.");
+        }
+
+        Quantity += additionalQuantity;
+    }
+
+    public void DecreaseQuantity(int quantityToSubtract)
+    {
+        if (quantityToSubtract <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(quantityToSubtract), "Quantity must be greater than zero.");
+        }
+
+        Quantity -= quantityToSubtract;
+    }
 }
