@@ -50,6 +50,12 @@ public class OrderItem
         {
             throw new ArgumentOutOfRangeException(nameof(quantityToSubtract), "Quantity must be greater than zero.");
         }
+        
+        if (quantityToSubtract >= Quantity)
+        {
+            throw new InvalidOperationException(
+                "Quantity cannot be reduced to zero or below.");
+        }
 
         Quantity -= quantityToSubtract;
     }

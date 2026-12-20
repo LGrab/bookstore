@@ -15,11 +15,19 @@ public class Order
 
     public static Order Create(IEnumerable<(Guid BookId, int Quantity, decimal UnitPrice)> items)
     {
+        ArgumentNullException.ThrowIfNull(items);
+        
         var itemList = items.ToList();
 
         if (!itemList.Any())
         {
             throw new InvalidOperationException("Order must contain at least one item.");
+        }
+
+        if (itemList.GroupBy(x => x.BookId).Any(g => g.Count() > 1))
+        {
+            throw new InvalidOperationException(
+                "An order cannot contain duplicate books.");
         }
 
         var order = new Order
@@ -40,15 +48,13 @@ public class Order
 
     public void AddItem(Guid bookId, int quantity, decimal unitPrice)
     {
-        if (quantity <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be greater than zero.");
-        }
+        ValidateQuantity(quantity);
 
-        var existingItem = _items.FirstOrDefault(x => x.BookId == bookId);
-        if (existingItem is not null)
+        var item = FindOrderItem(bookId);
+
+        if (item is not null)
         {
-            existingItem.IncreaseQuantity(quantity);
+            item.IncreaseQuantity(quantity);
         }
         else
         {
@@ -61,7 +67,7 @@ public class Order
 
     public void RemoveItem(Guid bookId)
     {
-        var item = _items.FirstOrDefault(x => x.BookId == bookId);
+        var item = FindOrderItem(bookId);
 
         if (item is null)
         {
@@ -69,11 +75,7 @@ public class Order
                 "The specified book is not in the order.");
         }
 
-        if (_items.Count == 1)
-        {
-            throw new InvalidOperationException(
-                "Cannot remove the last item from an order.");
-        }
+        ValidateCountOfItems();
 
         _items.Remove(item);
 
@@ -82,12 +84,9 @@ public class Order
 
     public void IncreaseItemQuantity(Guid bookId, int quantityToAdd)
     {
-        if (quantityToAdd <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(quantityToAdd), "Quantity to add must be greater than zero.");
-        }
+        ValidateQuantity(quantityToAdd);
 
-        var item = _items.FirstOrDefault(x => x.BookId == bookId);
+        var item = FindOrderItem(bookId);
         if (item is null)
         {
             throw new InvalidOperationException("The specified book is not in the order.");
@@ -100,12 +99,10 @@ public class Order
 
     public void DecreaseItemQuantity(Guid bookId, int quantityToSubtract)
     {
-        if (quantityToSubtract <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(quantityToSubtract), "Quantity must be greater than zero.");
-        }
+        ValidateQuantity(quantityToSubtract);
 
-        var item = _items.FirstOrDefault(x => x.BookId == bookId);
+        var item = FindOrderItem(bookId);
+
         if (item is null)
         {
             throw new InvalidOperationException("The specified book is not in the order.");
@@ -115,11 +112,7 @@ public class Order
 
         if (remainingQuantity <= 0)
         {
-            if (_items.Count == 1)
-            {
-                throw new InvalidOperationException(
-                    "Cannot remove the last item. An order must contain at least one item.");
-            }
+            ValidateCountOfItems();
 
             _items.Remove(item);
         }
@@ -129,6 +122,27 @@ public class Order
         }
 
         RecalculateTotalPrice();
+    }
+
+    private OrderItem? FindOrderItem(Guid bookId)
+    {
+        return _items.FirstOrDefault(x => x.BookId == bookId);
+    }
+
+    private static void ValidateQuantity(int quantity)
+    {
+        if (quantity <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be greater than zero.");
+        }
+    }
+    private void ValidateCountOfItems()
+    {
+        if (_items.Count == 1)
+        {
+            throw new InvalidOperationException(
+                "Cannot remove the last item from an order.");
+        }
     }
 
     private void RecalculateTotalPrice()
