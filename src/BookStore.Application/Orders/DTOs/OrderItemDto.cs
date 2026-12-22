@@ -1,4 +1,4 @@
-namespace BookStore.Application.Orders.Queries.GetOrderById;
+namespace BookStore.Application.Orders.DTOs;
 
 public record OrderItemDto(
     Guid Id,
