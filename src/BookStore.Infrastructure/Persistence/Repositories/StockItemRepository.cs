@@ -20,6 +20,13 @@ public class StockItemRepository : IStockItemRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<List<StockItem>> GetByBookIdsAsync(IEnumerable<Guid> bookIds, CancellationToken cancellationToken = default)
+    {
+        return await _context.StockItems
+            .Where(s => bookIds.Contains(s.BookId))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(StockItem stockItem, CancellationToken cancellationToken = default)
     {
         await _context.StockItems.AddAsync(stockItem, cancellationToken);
