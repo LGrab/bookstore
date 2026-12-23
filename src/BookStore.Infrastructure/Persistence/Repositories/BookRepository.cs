@@ -21,6 +21,13 @@ public class BookRepository : IBookRepository
             .FirstOrDefaultAsync(book => book.Id == bookId, cancellationToken);
     }
 
+    public async Task<List<Book>> GetByIdsAsync(IEnumerable<Guid> bookIds, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Books
+            .Where(book => bookIds.Contains(book.Id))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> ExistsByIsbnAsync(Isbn isbn, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Books
