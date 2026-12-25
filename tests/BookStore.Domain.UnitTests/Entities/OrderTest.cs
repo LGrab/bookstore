@@ -34,7 +34,7 @@ public class OrderTests
         // Arrange
         IEnumerable<(Guid BookId, int Quantity, decimal UnitPrice)> items = null!;
 
-        // Act & Assert
+        // Act and Assert
         Assert.Throws<ArgumentNullException>(
             () => Order.Create(items));
     }
@@ -45,7 +45,7 @@ public class OrderTests
         // Arrange
         var items = Array.Empty<(Guid BookId, int Quantity, decimal UnitPrice)>();
 
-        // Act & Assert
+        // Act and Assert
         Assert.Throws<InvalidOperationException>(
             () => Order.Create(items));
     }
@@ -60,9 +60,44 @@ public class OrderTests
             (_bookId, 2, 100m)
         };
 
-        // Act & Assert
+        // Act and Assert
         Assert.Throws<InvalidOperationException>(
             () => Order.Create(items));
+    }
+
+    [Fact]
+    public void Confirm_ShouldChangeStatusToConfirmed_WhenOrderIsPending()
+    {
+        // Arrange
+        var order = CreateOrder();
+
+        // Act
+        order.Confirm();
+
+        // Assert
+        Assert.Equal(OrderStatus.Confirmed, order.Status);
+    }
+
+    [Fact]
+    public void Confirm_ShouldThrowInvalidOperationException_WhenOrderIsAlreadyConfirmed()
+    {
+        // Arrange
+        var order = CreateOrder();
+        order.Confirm();
+
+        // Act and Assert
+        Assert.Throws<InvalidOperationException>(() => order.Confirm());
+    }
+
+    [Fact]
+    public void Confirm_ShouldThrowInvalidOperationException_WhenOrderIsCancelled()
+    {
+        // Arrange
+        var order = CreateOrder();
+        order.CancelOrder();
+
+        // Act and Assert
+        Assert.Throws<InvalidOperationException>(() => order.Confirm());
     }
 
     [Fact]
@@ -79,13 +114,27 @@ public class OrderTests
     }
 
     [Fact]
+    public void CancelOrder_ShouldChangeStatusToCancelled_WhenOrderIsConfirmed()
+    {
+        // Arrange
+        var order = CreateOrder();
+        order.Confirm();
+
+        // Act
+        order.CancelOrder();
+
+        // Assert
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
+    }
+
+    [Fact]
     public void CancelOrder_ShouldThrowInvalidOperationException_WhenOrderIsAlreadyCancelled()
     {
         // Arrange
         var order = CreateOrder();
         order.CancelOrder();
 
-        // Act & Assert
+        // Act and Assert
         Assert.Throws<InvalidOperationException>(() => order.CancelOrder());
     }
 

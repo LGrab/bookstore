@@ -50,6 +50,16 @@ public class Order
 
         return order;
     }
+    
+    public void Confirm()
+    {
+        if (Status != OrderStatus.Pending)
+        {
+            throw new InvalidOperationException($"Cannot confirm an order in status {Status}.");
+        }
+
+        Status = OrderStatus.Confirmed;
+    }
 
     public void CancelOrder()
     {
