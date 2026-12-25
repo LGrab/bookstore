@@ -1,7 +1,9 @@
 using BookStore.Application.StockItems;
 using BookStore.Application.StockItems.Commands.AddStockQuantity;
 using BookStore.Application.StockItems.Commands.DecreaseStockQuantity;
+using BookStore.Application.StockItems.DTOs;
 using BookStore.Application.StockItems.Queries.GetStockItemByBookId;
+using BookStore.Application.StockItems.Queries.GetStockItemsByQuantity;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -71,4 +73,14 @@ public class StockItemsController : ControllerBase
             ? NoContent()
             : NotFound();
     }
+
+    [HttpGet("by-minimum-quantity")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<StockItemsByQuantityDto>> GetItemsByQuantity([FromQuery] int minimumQuantity, CancellationToken ct)
+    {
+        var stockItems = await _sender.Send(new GetStockItemsByQuantityQuery(minimumQuantity), ct);
+        
+        return Ok(stockItems);
+    }
+    
 }
