@@ -20,7 +20,8 @@ public class StockItemRepository : IStockItemRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<List<StockItem>> GetByBookIdsAsync(IEnumerable<Guid> bookIds, CancellationToken cancellationToken = default)
+    public async Task<List<StockItem>> GetByBookIdsAsync(IEnumerable<Guid> bookIds,
+        CancellationToken cancellationToken = default)
     {
         return await _context.StockItems
             .Where(s => bookIds.Contains(s.BookId))
@@ -35,5 +36,14 @@ public class StockItemRepository : IStockItemRepository
     public void Remove(StockItem stockItem)
     {
         _context.StockItems.Remove(stockItem);
+    }
+
+    public async Task<List<StockItem>> GetItemsByQuantity(int requestQuantity,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.StockItems
+            .AsNoTracking()
+            .Where(s => s.Quantity >= requestQuantity)
+            .ToListAsync(cancellationToken);
     }
 }

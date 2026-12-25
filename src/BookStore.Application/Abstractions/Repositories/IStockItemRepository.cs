@@ -11,4 +11,5 @@ public interface IStockItemRepository
     Task AddAsync(StockItem stockItem, CancellationToken cancellationToken = default);
 
     void Remove(StockItem stockItem);
+    Task<List<StockItem>> GetItemsByQuantity(int requestQuantity, CancellationToken cancellationToken = default);
 }
