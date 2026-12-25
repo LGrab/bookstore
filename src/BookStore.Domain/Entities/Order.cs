@@ -1,3 +1,5 @@
+using BookStore.Domain.Enums;
+
 namespace BookStore.Domain.Entities;
 
 public class Order
@@ -7,6 +9,8 @@ public class Order
     public Guid Id { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public decimal TotalPrice { get; private set; }
+
+    public OrderStatus Status { get; private set; }
     public IReadOnlyList<OrderItem> OrderItems => _items.AsReadOnly();
 
     private Order()
@@ -16,7 +20,7 @@ public class Order
     public static Order Create(IEnumerable<(Guid BookId, int Quantity, decimal UnitPrice)> items)
     {
         ArgumentNullException.ThrowIfNull(items);
-        
+
         var itemList = items.ToList();
 
         if (!itemList.Any())
@@ -34,6 +38,7 @@ public class Order
         {
             Id = Guid.NewGuid(),
             CreatedAt = DateTime.UtcNow,
+            Status = OrderStatus.Pending
         };
         foreach (var item in itemList)
         {
@@ -46,107 +51,14 @@ public class Order
         return order;
     }
 
-    public void AddItem(Guid bookId, int quantity, decimal unitPrice)
+    public void CancelOrder()
     {
-        ValidateQuantity(quantity);
-
-        var item = FindOrderItem(bookId);
-
-        if (item is not null)
+        if (Status == OrderStatus.Cancelled)
         {
-            item.IncreaseQuantity(quantity);
+            throw new InvalidOperationException("Order is already cancelled.");
         }
-        else
-        {
-            var newItem = OrderItem.Create(Id, bookId, quantity, unitPrice);
-            _items.Add(newItem);
-        }
-
-        RecalculateTotalPrice();
+        
+        Status = OrderStatus.Cancelled;
     }
 
-    public void RemoveItem(Guid bookId)
-    {
-        var item = FindOrderItem(bookId);
-
-        if (item is null)
-        {
-            throw new InvalidOperationException(
-                "The specified book is not in the order.");
-        }
-
-        ValidateCountOfItems();
-
-        _items.Remove(item);
-
-        RecalculateTotalPrice();
-    }
-
-    public void IncreaseItemQuantity(Guid bookId, int quantityToAdd)
-    {
-        ValidateQuantity(quantityToAdd);
-
-        var item = FindOrderItem(bookId);
-        if (item is null)
-        {
-            throw new InvalidOperationException("The specified book is not in the order.");
-        }
-
-        item.IncreaseQuantity(quantityToAdd);
-
-        RecalculateTotalPrice();
-    }
-
-    public void DecreaseItemQuantity(Guid bookId, int quantityToSubtract)
-    {
-        ValidateQuantity(quantityToSubtract);
-
-        var item = FindOrderItem(bookId);
-
-        if (item is null)
-        {
-            throw new InvalidOperationException("The specified book is not in the order.");
-        }
-
-        int remainingQuantity = item.Quantity - quantityToSubtract;
-
-        if (remainingQuantity <= 0)
-        {
-            ValidateCountOfItems();
-
-            _items.Remove(item);
-        }
-        else
-        {
-            item.DecreaseQuantity(quantityToSubtract);
-        }
-
-        RecalculateTotalPrice();
-    }
-
-    private OrderItem? FindOrderItem(Guid bookId)
-    {
-        return _items.FirstOrDefault(x => x.BookId == bookId);
-    }
-
-    private static void ValidateQuantity(int quantity)
-    {
-        if (quantity <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be greater than zero.");
-        }
-    }
-    private void ValidateCountOfItems()
-    {
-        if (_items.Count == 1)
-        {
-            throw new InvalidOperationException(
-                "Cannot remove the last item from an order.");
-        }
-    }
-
-    private void RecalculateTotalPrice()
-    {
-        TotalPrice = _items.Sum(x => x.UnitPrice * x.Quantity);
-    }
 }

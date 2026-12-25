@@ -1,5 +1,5 @@
-
 using BookStore.Domain.Entities;
+using BookStore.Domain.Enums;
 
 namespace BookStore.Domain.UnitTests.Entities;
 
@@ -24,6 +24,7 @@ public class OrderTests
         Assert.NotEqual(Guid.Empty, order.Id);
         Assert.NotEqual(default, order.CreatedAt);
         Assert.Equal(400m, order.TotalPrice);
+        Assert.Equal(OrderStatus.Pending, order.Status);
         Assert.Equal(2, order.OrderItems.Count);
     }
 
@@ -65,161 +66,27 @@ public class OrderTests
     }
 
     [Fact]
-    public void AddItem_ShouldAddNewItem_WhenBookDoesNotExist()
-    {
-        // Arrange
-        var order = CreateOrder();
-        var newBookId = Guid.NewGuid();
-
-        // Act
-        order.AddItem(newBookId, 2, 100m);
-
-        // Assert
-        Assert.Equal(2, order.OrderItems.Count);
-        Assert.Equal(300m, order.TotalPrice);
-    }
-
-    [Fact]
-    public void AddItem_ShouldIncreaseQuantity_WhenBookAlreadyExists()
+    public void CancelOrder_ShouldChangeStatusToCancelled_WhenOrderIsPending()
     {
         // Arrange
         var order = CreateOrder();
 
         // Act
-        order.AddItem(_bookId, 2, 100m);
-        order.AddItem(_bookId, 3, 100m);
+        order.CancelOrder();
 
         // Assert
-        Assert.Single(order.OrderItems);
-        Assert.Equal(6, order.OrderItems.First().Quantity);
-        Assert.Equal(600m, order.TotalPrice);
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
     }
 
     [Fact]
-    public void AddItem_ShouldThrowArgumentOutOfRangeException_WhenQuantityIsZero()
+    public void CancelOrder_ShouldThrowInvalidOperationException_WhenOrderIsAlreadyCancelled()
     {
         // Arrange
         var order = CreateOrder();
+        order.CancelOrder();
 
         // Act & Assert
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => order.AddItem(_bookId, 0, 100m));
-    }
-
-    [Fact]
-    public void RemoveItem_ShouldRemoveItem_WhenMultipleItemsExist()
-    {
-        // Arrange
-        var order = Order.Create(new[]
-        {
-            (_bookId, 1, 100m),
-            (Guid.NewGuid(), 1, 200m)
-        });
-
-        // Act
-        order.RemoveItem(_bookId);
-
-        // Assert
-        Assert.Single(order.OrderItems);
-        Assert.Equal(200m, order.TotalPrice);
-    }
-
-    [Fact]
-    public void RemoveItem_ShouldThrowInvalidOperationException_WhenRemovingLastItem()
-    {
-        // Arrange
-        var order = CreateOrder();
-
-        // Act & Assert
-        Assert.Throws<InvalidOperationException>(
-            () => order.RemoveItem(_bookId));
-
-        // Assert state was not changed
-        Assert.Single(order.OrderItems);
-        Assert.Equal(100m, order.TotalPrice);
-    }
-
-    [Fact]
-    public void RemoveItem_ShouldThrowInvalidOperationException_WhenBookDoesNotExist()
-    {
-        // Arrange
-        var order = CreateOrder();
-
-        // Act & Assert
-        Assert.Throws<InvalidOperationException>(
-            () => order.RemoveItem(Guid.NewGuid()));
-
-        Assert.Single(order.OrderItems);
-    }
-
-    [Fact]
-    public void IncreaseItemQuantity_ShouldIncreaseQuantity_WhenBookExists()
-    {
-        // Arrange
-        var order = CreateOrder();
-
-        // Act
-        order.IncreaseItemQuantity(_bookId, 3);
-
-        // Assert
-        Assert.Equal(4, order.OrderItems.First().Quantity);
-        Assert.Equal(400m, order.TotalPrice);
-    }
-
-    [Fact]
-    public void DecreaseItemQuantity_ShouldDecreaseQuantity_WhenQuantityRemainsPositive()
-    {
-        // Arrange
-        var order = Order.Create(new[]
-        {
-            (_bookId, 5, 100m),
-            (Guid.NewGuid(), 1, 200m)
-        });
-
-        // Act
-        order.DecreaseItemQuantity(_bookId, 2);
-
-        // Assert
-        var item = order.OrderItems.First(x => x.BookId == _bookId);
-
-        Assert.Equal(3, item.Quantity);
-        Assert.Equal(500m, order.TotalPrice);
-    }
-
-    [Fact]
-    public void DecreaseItemQuantity_ShouldRemoveItem_WhenQuantityReachesZero()
-    {
-        // Arrange
-        var order = Order.Create(new[]
-        {
-            (_bookId, 2, 100m),
-            (Guid.NewGuid(), 1, 200m)
-        });
-
-        // Act
-        order.DecreaseItemQuantity(_bookId, 2);
-
-        // Assert
-        Assert.Single(order.OrderItems);
-        Assert.DoesNotContain(
-            order.OrderItems,
-            x => x.BookId == _bookId);
-
-        Assert.Equal(200m, order.TotalPrice);
-    }
-
-    [Fact]
-    public void DecreaseItemQuantity_ShouldThrow_WhenRemovingLastItem()
-    {
-        // Arrange
-        var order = CreateOrder();
-
-        // Act & Assert
-        Assert.Throws<InvalidOperationException>(
-            () => order.DecreaseItemQuantity(_bookId, 1));
-
-        Assert.Single(order.OrderItems);
-        Assert.Equal(100m, order.TotalPrice);
+        Assert.Throws<InvalidOperationException>(() => order.CancelOrder());
     }
 
     private Order CreateOrder()
