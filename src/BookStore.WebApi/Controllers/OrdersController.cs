@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace BookStore.WebApi.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/[controller]")]
 public class OrdersController : ControllerBase
 {
     private readonly ISender _sender;

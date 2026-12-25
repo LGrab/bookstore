@@ -1,4 +1,5 @@
 using BookStore.Application.Books.Commands.CreateBook;
+using BookStore.Application.Books.Commands.DeleteBook;
 using BookStore.Application.Books.Commands.PatchBook;
 using BookStore.Application.Books.Commands.UpdateBook;
 using BookStore.Application.Books.Queries.GetBookById;
@@ -37,7 +38,6 @@ public class BooksController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(PagedList<BookDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagedList<BookDto>>> SearchBooks([FromQuery] GetPagedBooksQuery query,
         CancellationToken ct)
     {
@@ -92,6 +92,18 @@ public class BooksController : ControllerBase
         }
 
         var result = await _sender.Send(command, ct);
+
+        return result
+            ? NoContent()
+            : NotFound();
+    }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete([FromRoute] Guid id, CancellationToken ct)
+    {
+        var result = await _sender.Send(new DeleteBookCommand(id), ct);
 
         return result
             ? NoContent()

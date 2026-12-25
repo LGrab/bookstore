@@ -9,11 +9,11 @@ namespace BookStore.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class StockItemController : ControllerBase
+public class StockItemsController : ControllerBase
 {
     private readonly ISender _sender;
 
-    public StockItemController(ISender sender)
+    public StockItemsController(ISender sender)
     {
         _sender = sender;
     }
