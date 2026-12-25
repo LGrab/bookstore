@@ -12,4 +12,5 @@ public interface IBookRepository
     Task AddAsync(Book book, CancellationToken cancellationToken = default);
     Task<(List<BookDto> books, int totalCount)> GetPagedBooksAsync(string? title, string? firstName, string? lastName,
         decimal? minPrice, decimal? maxPrice, int skip, int take, CancellationToken cancellationToken = default);
+    public void DeleteBook(Book book);
 }
