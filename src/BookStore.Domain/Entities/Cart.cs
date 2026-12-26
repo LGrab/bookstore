@@ -2,11 +2,11 @@ namespace BookStore.Domain.Entities;
 
 public class Cart
 {
-    private readonly List<CartItem> _items = new List<CartItem>();
+    private readonly List<CartItem> _cartItems = new List<CartItem>();
     public Guid Id { get; private set; }
     public Guid CustomerId { get; private set; }
 
-    public IReadOnlyCollection<CartItem> CartItems => _items.AsReadOnly();
+    public IReadOnlyCollection<CartItem> CartItems => _cartItems.AsReadOnly();
 
 
     private Cart()
@@ -45,7 +45,7 @@ public class Cart
         else
         {
             var newCartItem = CartItem.Create(Id, bookId, quantity);
-            _items.Add(newCartItem);
+            _cartItems.Add(newCartItem);
         }
     }
 
@@ -58,7 +58,7 @@ public class Cart
             throw new InvalidOperationException("Book is not in the shopping cart.");
         }
 
-        _items.Remove(item);
+        _cartItems.Remove(item);
     }
 
     public void IncreaseQuantity(Guid bookId, int quantity)
@@ -88,7 +88,7 @@ public class Cart
 
         if (item.Quantity <= quantity)
         {
-            _items.Remove(item);
+            _cartItems.Remove(item);
             return;
         }
 
@@ -97,12 +97,12 @@ public class Cart
 
     public void Clear()
     {
-        _items.Clear();
+        _cartItems.Clear();
     }
 
     private CartItem? FindItem(Guid bookId)
     {
-        return _items.FirstOrDefault(x => x.BookId == bookId);
+        return _cartItems.FirstOrDefault(x => x.BookId == bookId);
     }
 
     private static void ValidateQuantity(int quantity)
