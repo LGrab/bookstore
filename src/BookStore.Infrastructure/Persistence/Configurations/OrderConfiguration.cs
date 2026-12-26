@@ -18,11 +18,12 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(x => x.TotalPrice)
             .HasPrecision(18, 2)
             .IsRequired();
+
+        builder.Property(x => x.Status)
+            .IsRequired();
         
         builder.Navigation(x => x.OrderItems)
-            .Metadata.SetField("_items");
-        
-        builder.Navigation(x => x.OrderItems)
+            .HasField("_items")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
         
         builder.HasMany<OrderItem>()
