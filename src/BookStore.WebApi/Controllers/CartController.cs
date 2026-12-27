@@ -1,3 +1,4 @@
+using BookStore.Application.Carts.Commands.ClearCart;
 using BookStore.Application.Carts.Commands.DecreaseQuantity;
 using BookStore.Application.Carts.Commands.IncreaseQuantity;
 using BookStore.Application.Carts.DTOs;
@@ -48,7 +49,7 @@ public class CartController : ControllerBase
             ? NoContent()
             : NotFound();
     }
-    
+
     [HttpPatch("{customerId:guid}/decrease-quantity")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -64,6 +65,19 @@ public class CartController : ControllerBase
         var updated = await _sender.Send(command, ct);
 
         return updated
+            ? NoContent()
+            : NotFound();
+    }
+
+    [HttpDelete("{customerId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ClearCart([FromRoute] Guid customerId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new ClearCartCommand(customerId), cancellationToken);
+
+        return result
             ? NoContent()
             : NotFound();
     }
