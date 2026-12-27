@@ -5,11 +5,9 @@ namespace BookStore.Domain.Entities;
 public class Order
 {
     private readonly List<OrderItem> _items = new List<OrderItem>();
-
     public Guid Id { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public decimal TotalPrice { get; private set; }
-
     public OrderStatus Status { get; private set; }
     public IReadOnlyList<OrderItem> OrderItems => _items.AsReadOnly();
 
