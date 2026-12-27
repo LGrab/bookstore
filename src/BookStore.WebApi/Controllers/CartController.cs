@@ -1,0 +1,50 @@
+using BookStore.Application.Carts.Commands.IncreaseQuantity;
+using BookStore.Application.Carts.DTOs;
+using BookStore.Application.Carts.Queries.GetCartByCustomerIdQuery;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BookStore.WebApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class CartController : ControllerBase
+{
+    private readonly ISender _sender;
+
+    public CartController(ISender sender)
+    {
+        _sender = sender;
+    }
+
+
+    [HttpGet("{customerId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CartDto>> GetCart([FromRoute] Guid customerId, CancellationToken cancellationToken)
+    {
+        var cartDto = await _sender.Send(new GetCartByCustomerIdQuery(customerId), cancellationToken);
+
+        return Ok(cartDto);
+    }
+
+
+    [HttpPatch("{customerId:guid}/increase-quantity")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> IncreaseBookQuantity([FromRoute] Guid customerId,
+        [FromBody] IncreaseQuantityCommand command, CancellationToken ct)
+    {
+        if (customerId != command.CustomerId)
+        {
+            return BadRequest("Ids do not match");
+        }
+
+        var updated = await _sender.Send(command, ct);
+
+        return updated
+            ? NoContent()
+            : NotFound();
+    }
+}
