@@ -1,6 +1,7 @@
 using BookStore.Application.Carts.Commands.ClearCart;
 using BookStore.Application.Carts.Commands.DecreaseQuantity;
 using BookStore.Application.Carts.Commands.IncreaseQuantity;
+using BookStore.Application.Carts.Commands.RemoveBookFromCart;
 using BookStore.Application.Carts.DTOs;
 using BookStore.Application.Carts.Queries.GetCartByCustomerIdQuery;
 using MediatR;
@@ -76,6 +77,19 @@ public class CartController : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new ClearCartCommand(customerId), cancellationToken);
+
+        return result
+            ? NoContent()
+            : NotFound();
+    }
+
+    [HttpDelete("{customerId:guid}/items/{bookId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveItem([FromRoute] Guid customerId, [FromRoute] Guid bookId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new RemoveBookFromCartCommand(customerId, bookId), cancellationToken);
 
         return result
             ? NoContent()
