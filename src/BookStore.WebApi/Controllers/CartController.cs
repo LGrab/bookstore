@@ -1,3 +1,4 @@
+using BookStore.Application.Carts.Commands.DecreaseQuantity;
 using BookStore.Application.Carts.Commands.IncreaseQuantity;
 using BookStore.Application.Carts.DTOs;
 using BookStore.Application.Carts.Queries.GetCartByCustomerIdQuery;
@@ -35,6 +36,25 @@ public class CartController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> IncreaseBookQuantity([FromRoute] Guid customerId,
         [FromBody] IncreaseQuantityCommand command, CancellationToken ct)
+    {
+        if (customerId != command.CustomerId)
+        {
+            return BadRequest("Ids do not match");
+        }
+
+        var updated = await _sender.Send(command, ct);
+
+        return updated
+            ? NoContent()
+            : NotFound();
+    }
+    
+    [HttpPatch("{customerId:guid}/decrease-quantity")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DecreaseBookQuantity([FromRoute] Guid customerId,
+        [FromBody] DecreaseQuantityCommand command, CancellationToken ct)
     {
         if (customerId != command.CustomerId)
         {

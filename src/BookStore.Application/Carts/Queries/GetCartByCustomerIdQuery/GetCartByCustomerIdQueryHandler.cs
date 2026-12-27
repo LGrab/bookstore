@@ -5,12 +5,12 @@ using KeyNotFoundException = System.Collections.Generic.KeyNotFoundException;
 
 namespace BookStore.Application.Carts.Queries.GetCartByCustomerIdQuery;
 
-public class GetCartByIdQueryHandler : IRequestHandler<GetCartByCustomerIdQuery, CartDto>
+public class GetCartByCustomerIdQueryHandler : IRequestHandler<GetCartByCustomerIdQuery, CartDto>
 {
     private readonly ICartRepository _cartRepository;
     private readonly IBookRepository _bookRepository;
 
-    public GetCartByIdQueryHandler(ICartRepository cartRepository, IBookRepository bookRepository)
+    public GetCartByCustomerIdQueryHandler(ICartRepository cartRepository, IBookRepository bookRepository)
     {
         _cartRepository = cartRepository;
         _bookRepository = bookRepository;

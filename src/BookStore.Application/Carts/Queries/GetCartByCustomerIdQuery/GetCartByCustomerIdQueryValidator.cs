@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace BookStore.Application.Carts.Queries.GetCartByCustomerIdQuery;
 
-public class GetCartByIdQueryValidator : AbstractValidator<GetCartByCustomerIdQuery>
+public class GetCartByCustomerIdQueryValidator : AbstractValidator<GetCartByCustomerIdQuery>
 {
-    public GetCartByIdQueryValidator()
+    public GetCartByCustomerIdQueryValidator()
     {
         RuleFor(x => x.CustomerId)
             .NotEmpty()

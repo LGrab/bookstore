@@ -8,7 +8,7 @@ public class IncreaseQuantityCommandValidator : AbstractValidator<IncreaseQuanti
     {
         RuleFor(x => x.CustomerId)
             .NotEmpty()
-            .WithMessage("Cart ID is required.");
+            .WithMessage("Customer ID is required.");
 
         RuleFor(x => x.BookId)
             .NotEmpty()
