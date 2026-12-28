@@ -16,7 +16,7 @@ public class GetCartByCustomerIdQueryHandler : IRequestHandler<GetCartByCustomer
         _bookRepository = bookRepository;
     }
 
-    public async Task<CartDto> Handle(Queries.GetCartByCustomerIdQuery.GetCartByCustomerIdQuery request, CancellationToken cancellationToken)
+    public async Task<CartDto> Handle(GetCartByCustomerIdQuery request, CancellationToken cancellationToken)
     {
         var cart = await _cartRepository.GetByCustomerIdAsync(request.CustomerId, cancellationToken);
 

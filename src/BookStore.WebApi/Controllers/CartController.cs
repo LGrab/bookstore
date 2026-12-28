@@ -1,3 +1,4 @@
+using BookStore.Application.Carts.Commands.AddItemToCart;
 using BookStore.Application.Carts.Commands.ClearCart;
 using BookStore.Application.Carts.Commands.DecreaseQuantity;
 using BookStore.Application.Carts.Commands.IncreaseQuantity;
@@ -20,15 +21,32 @@ public class CartController : ControllerBase
         _sender = sender;
     }
 
-
     [HttpGet("{customerId:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<CartDto>> GetCart([FromRoute] Guid customerId, CancellationToken cancellationToken)
+    public async Task<ActionResult<CartDto>> GetByCustomerId([FromRoute] Guid customerId, CancellationToken ct)
     {
-        var cartDto = await _sender.Send(new GetCartByCustomerIdQuery(customerId), cancellationToken);
+        var cartDto = await _sender.Send(new GetCartByCustomerIdQuery(customerId), ct);
 
         return Ok(cartDto);
+    }
+
+    [HttpPost("{customerId:guid}/items")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<Guid>> AddItem([FromRoute] Guid customerId,
+        [FromBody] AddItemToCartCommand command, CancellationToken ct)
+    {
+        if (customerId != command.CustomerId)
+        {
+            return BadRequest("Ids do not match");
+        }
+
+        var cartId = await _sender.Send(command, ct);
+
+        return CreatedAtAction(
+            nameof(GetByCustomerId),
+            new { customerId },
+            cartId);
     }
 
 
@@ -74,9 +92,9 @@ public class CartController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ClearCart([FromRoute] Guid customerId,
-        CancellationToken cancellationToken)
+        CancellationToken ct)
     {
-        var result = await _sender.Send(new ClearCartCommand(customerId), cancellationToken);
+        var result = await _sender.Send(new ClearCartCommand(customerId), ct);
 
         return result
             ? NoContent()
@@ -87,9 +105,9 @@ public class CartController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RemoveItem([FromRoute] Guid customerId, [FromRoute] Guid bookId,
-        CancellationToken cancellationToken)
+        CancellationToken ct)
     {
-        var result = await _sender.Send(new RemoveBookFromCartCommand(customerId, bookId), cancellationToken);
+        var result = await _sender.Send(new RemoveBookFromCartCommand(customerId, bookId), ct);
 
         return result
             ? NoContent()

@@ -26,4 +26,10 @@ public class CartRepository : ICartRepository
             .Include(x => x.CartItems)
             .FirstOrDefaultAsync(x => x.CustomerId == customerId, ct);
     }
+
+    public async Task AddAsync(Cart newCart, CancellationToken cancellationToken = default)
+    {
+        await _dbContext.Carts
+            .AddAsync(newCart, cancellationToken);
+    }
 }
