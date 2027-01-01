@@ -8,6 +8,7 @@ namespace BookStore.Application.UnitTests.Orders.Commands.CreateOrder;
 
 public class CreateOrderCommandHandlerTest
 {
+    private readonly Guid _customerId = Guid.NewGuid();
     private readonly IOrderRepository _orderRepositoryMock;
     private readonly IStockItemRepository _stockItemRepositoryMock;
     private readonly IBookRepository _bookRepositoryMock;
@@ -52,7 +53,7 @@ public class CreateOrderCommandHandlerTest
             .GetByBookIdsAsync(Arg.Any<IEnumerable<Guid>>(), Arg.Any<CancellationToken>())
             .Returns(new List<StockItem> { stockItem });
 
-        var command = new CreateOrderCommand(new List<CreateOrderItemDto>
+        var command = new CreateOrderCommand(_customerId, new List<CreateOrderItemDto>
         {
             new(book.Id, orderedQuantity)
         });
@@ -65,10 +66,11 @@ public class CreateOrderCommandHandlerTest
         Assert.Equal(initialStock - orderedQuantity, stockItem.Quantity);
 
         await _orderRepositoryMock.Received(1).AddAsync(
-            Arg.Is<Order>(o => o.OrderItems.Any(i =>
-                i.BookId == book.Id &&
-                i.UnitPrice == backendPrice &&
-                i.Quantity == orderedQuantity)),
+            Arg.Is<Order>(o => o.CustomerId == _customerId &&
+                               o.OrderItems.Any(i =>
+                                   i.BookId == book.Id &&
+                                   i.UnitPrice == backendPrice &&
+                                   i.Quantity == orderedQuantity)),
             Arg.Any<CancellationToken>());
 
         await _unitOfWorkMock.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
@@ -88,7 +90,7 @@ public class CreateOrderCommandHandlerTest
             .GetByBookIdsAsync(Arg.Any<IEnumerable<Guid>>(), Arg.Any<CancellationToken>())
             .Returns(new List<StockItem>());
 
-        var command = new CreateOrderCommand(new List<CreateOrderItemDto>
+        var command = new CreateOrderCommand(_customerId, new List<CreateOrderItemDto>
         {
             new(missingBookId, 1)
         });
@@ -120,7 +122,7 @@ public class CreateOrderCommandHandlerTest
             .GetByBookIdsAsync(Arg.Any<IEnumerable<Guid>>(), Arg.Any<CancellationToken>())
             .Returns(new List<StockItem>());
 
-        var command = new CreateOrderCommand(new List<CreateOrderItemDto>
+        var command = new CreateOrderCommand(_customerId, new List<CreateOrderItemDto>
         {
             new(book.Id, 1)
         });

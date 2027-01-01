@@ -6,6 +6,7 @@ namespace BookStore.Domain.UnitTests.Entities;
 public class OrderTests
 {
     private readonly Guid _bookId = Guid.NewGuid();
+    private readonly Guid _customerId = Guid.NewGuid();
 
     [Fact]
     public void Create_ShouldCreateOrder_WhenValidItemsAreProvided()
@@ -18,10 +19,11 @@ public class OrderTests
         };
 
         // Act
-        var order = Order.Create(items);
+        var order = Order.Create(_customerId, items);
 
         // Assert
         Assert.NotEqual(Guid.Empty, order.Id);
+        Assert.Equal(_customerId, order.CustomerId);
         Assert.NotEqual(default, order.CreatedAt);
         Assert.Equal(400m, order.TotalPrice);
         Assert.Equal(OrderStatus.Pending, order.Status);
@@ -36,7 +38,7 @@ public class OrderTests
 
         // Act and Assert
         Assert.Throws<ArgumentNullException>(
-            () => Order.Create(items));
+            () => Order.Create(_customerId, items));
     }
 
     [Fact]
@@ -47,7 +49,7 @@ public class OrderTests
 
         // Act and Assert
         Assert.Throws<InvalidOperationException>(
-            () => Order.Create(items));
+            () => Order.Create(_customerId, items));
     }
 
     [Fact]
@@ -62,7 +64,7 @@ public class OrderTests
 
         // Act and Assert
         Assert.Throws<InvalidOperationException>(
-            () => Order.Create(items));
+            () => Order.Create(_customerId, items));
     }
 
     [Fact]
@@ -72,7 +74,7 @@ public class OrderTests
         var order = CreateOrder();
 
         // Act
-        order.Confirm();
+        order.ConfirmOrder();
 
         // Assert
         Assert.Equal(OrderStatus.Confirmed, order.Status);
@@ -83,10 +85,10 @@ public class OrderTests
     {
         // Arrange
         var order = CreateOrder();
-        order.Confirm();
+        order.ConfirmOrder();
 
         // Act and Assert
-        Assert.Throws<InvalidOperationException>(() => order.Confirm());
+        Assert.Throws<InvalidOperationException>(() => order.ConfirmOrder());
     }
 
     [Fact]
@@ -97,7 +99,7 @@ public class OrderTests
         order.CancelOrder();
 
         // Act and Assert
-        Assert.Throws<InvalidOperationException>(() => order.Confirm());
+        Assert.Throws<InvalidOperationException>(() => order.ConfirmOrder());
     }
 
     [Fact]
@@ -118,7 +120,7 @@ public class OrderTests
     {
         // Arrange
         var order = CreateOrder();
-        order.Confirm();
+        order.ConfirmOrder();
 
         // Act
         order.CancelOrder();
@@ -140,7 +142,7 @@ public class OrderTests
 
     private Order CreateOrder()
     {
-        return Order.Create(new[]
+        return Order.Create(_customerId, new[]
         {
             (_bookId, 1, 100m)
         });
