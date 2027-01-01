@@ -6,6 +6,7 @@ public class Order
 {
     private readonly List<OrderItem> _items = new List<OrderItem>();
     public Guid Id { get; private set; }
+    public Guid CustomerId { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public decimal TotalPrice { get; private set; }
     public OrderStatus Status { get; private set; }
@@ -15,8 +16,13 @@ public class Order
     {
     }
 
-    public static Order Create(IEnumerable<(Guid BookId, int Quantity, decimal UnitPrice)> items)
+    public static Order Create(Guid customerId, IEnumerable<(Guid BookId, int Quantity, decimal UnitPrice)> items)
     {
+        if (customerId == Guid.Empty)
+        {
+            throw new ArgumentException("Customer ID cannot be empty.", nameof(customerId));
+        }
+
         ArgumentNullException.ThrowIfNull(items);
 
         var itemList = items.ToList();
@@ -35,6 +41,7 @@ public class Order
         var order = new Order
         {
             Id = Guid.NewGuid(),
+            CustomerId = customerId,
             CreatedAt = DateTime.UtcNow,
             Status = OrderStatus.Pending
         };
@@ -48,8 +55,8 @@ public class Order
 
         return order;
     }
-    
-    public void Confirm()
+
+    public void ConfirmOrder()
     {
         if (Status != OrderStatus.Pending)
         {
@@ -65,8 +72,7 @@ public class Order
         {
             throw new InvalidOperationException("Order is already cancelled.");
         }
-        
+
         Status = OrderStatus.Cancelled;
     }
-
 }

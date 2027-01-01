@@ -3,6 +3,7 @@ using BookStore.Domain.Entities;
 using MediatR;
 
 namespace BookStore.Application.Orders.Commands.CreateOrder;
+
 public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Guid>
 {
     private readonly IOrderRepository _orderRepository;
@@ -44,11 +45,11 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Gui
             }
 
             stockItem.DecreaseQuantity(item.Quantity);
-            
+
             orderItems.Add((item.BookId, item.Quantity, book.Price.Amount));
         }
 
-        var order = Order.Create(orderItems);
+        var order = Order.Create(request.CustomerId, orderItems);
 
         await _orderRepository.AddAsync(order, ct);
         await _unitOfWork.SaveChangesAsync(ct);

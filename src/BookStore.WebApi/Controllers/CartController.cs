@@ -1,4 +1,5 @@
 using BookStore.Application.Carts.Commands.AddItemToCart;
+using BookStore.Application.Carts.Commands.Checkout;
 using BookStore.Application.Carts.Commands.ClearCart;
 using BookStore.Application.Carts.Commands.DecreaseQuantity;
 using BookStore.Application.Carts.Commands.IncreaseQuantity;
@@ -47,6 +48,19 @@ public class CartController : ControllerBase
             nameof(GetByCustomerId),
             new { customerId },
             cartId);
+    }
+
+    [HttpPost("{customerId:guid}/checkout")]
+    [ProducesResponseType(typeof(CheckoutResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<CheckoutResponseDto>> CheckoutCart([FromRoute] Guid customerId,
+        CancellationToken ct)
+    {
+        var command = new CheckoutCommand(customerId);
+
+        var result = await _sender.Send(command, ct);
+
+        return Ok(result);
     }
 
 
